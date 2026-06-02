@@ -7,10 +7,7 @@ const { authenticate, authorize } = require('../middleware/auth.middleware');
  * tags:
  * - name: Users
  * description: User management operations (admin only)
- */
-
-/**
- * @swagger
+ *
  * /api/v1/users:
  * get:
  * summary: List all users (admin only)
@@ -38,11 +35,7 @@ const { authenticate, authorize } = require('../middleware/auth.middleware');
  * description: Users list retrieved successfully
  * 403:
  * description: Forbidden - Access denied
- */
-router.get('/', authenticate, authorize('admin'), getUsers);
-
-/**
- * @swagger
+ *
  * /api/v1/users/{id}:
  * get:
  * summary: Get user by ID (admin only)
@@ -61,11 +54,7 @@ router.get('/', authenticate, authorize('admin'), getUsers);
  * description: User details retrieved successfully
  * 404:
  * description: User not found
- */
-router.get('/:id', authenticate, authorize('admin'), getUserById);
-
-/**
- * @swagger
+ *
  * /api/v1/users/{id}/deactivate:
  * patch:
  * summary: Deactivate a user (admin only)
@@ -85,6 +74,10 @@ router.get('/:id', authenticate, authorize('admin'), getUserById);
  * 404:
  * description: User not found
  */
+
+// Route Definitions
+router.get('/', authenticate, authorize('admin'), getUsers);
+router.get('/:id', authenticate, authorize('admin'), getUserById);
 router.patch('/:id/deactivate', authenticate, authorize('admin'), deactivateUser);
 
 module.exports = router;
