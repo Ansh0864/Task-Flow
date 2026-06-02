@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Env files — never commit secrets
+.env
+*.env.local
+*.env.production
+
+# Build outputs
+/frontend/build
+/backend/dist
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Docker / Database volumes
+dbdata/
