@@ -5,8 +5,8 @@ const { authenticate, authorize } = require('../middleware/auth.middleware');
 /**
  * @swagger
  * tags:
- * name: Users
- * description: User management (admin only)
+ * - name: Users
+ * description: User management operations (admin only)
  */
 
 /**
