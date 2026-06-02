@@ -27,7 +27,7 @@ const createTaskValidator = [
 ];
 
 const updateTaskValidator = [
-  param('id').isUUID().withMessage('Task ID must be a valid UUID'),
+  param('id').isMongoId().withMessage('Task ID must be a valid MongoDB ObjectId'),
 
   body('title')
     .optional()

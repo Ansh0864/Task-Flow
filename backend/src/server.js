@@ -19,14 +19,28 @@ connectDB();
 
 const app = express();
 
-// ─── Security ────────────────────────────────────────────────────────────────
 app.use(helmet());
+const allowedOrigins = [
+  'http://localhost:3000', 
+  process.env.CORS_ORIGIN   
+].filter(Boolean);
+
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  origin: function (origin, callback) {
+    if (!origin) return callback(null, true);
+    
+    if (allowedOrigins.indexOf(origin) !== -1 || allowedOrigins.includes('*')) {
+      callback(null, true);
+    } else {
+      callback(new Error('Blocked by CORS policy security layer'));
+    }
+  },
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept']
 }));
 
-// ─── Rate limiting ────────────────────────────────────────────────────────────
+app.options('*', cors());
 const limiter = rateLimit({
   windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
   max: parseInt(process.env.RATE_LIMIT_MAX) || 100,
@@ -36,7 +50,7 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
-// Stricter limiter for auth endpoints
+
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
@@ -45,17 +59,16 @@ const authLimiter = rateLimit({
 app.use('/api/v1/auth/login', authLimiter);
 app.use('/api/v1/auth/register', authLimiter);
 
-// ─── Parsing & compression ────────────────────────────────────────────────────
+
 app.use(compression());
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// ─── Logging ──────────────────────────────────────────────────────────────────
+
 app.use(morgan('combined', {
   stream: { write: (msg) => logger.http(msg.trim()) },
 }));
 
-// ─── Swagger docs ─────────────────────────────────────────────────────────────
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   customCss: '.swagger-ui .topbar { display: none }',
   customSiteTitle: 'TaskFlow API Docs',
@@ -65,7 +78,6 @@ app.get('/api/docs.json', (req, res) => {
   res.send(swaggerSpec);
 });
 
-// ─── Health check ─────────────────────────────────────────────────────────────
 app.get('/health', (req, res) => {
   res.json({
     status: 'ok',
@@ -75,18 +87,14 @@ app.get('/health', (req, res) => {
   });
 });
 
-// ─── API v1 routes ────────────────────────────────────────────────────────────
 app.use('/api/v1/auth',  authRoutes);
 app.use('/api/v1/tasks', taskRoutes);
 app.use('/api/v1/users', userRoutes);
 
-// ─── 404 handler ─────────────────────────────────────────────────────────────
 app.use((req, res) => sendNotFound(res, `Route ${req.method} ${req.path} not found`));
 
-// ─── Global error handler ─────────────────────────────────────────────────────
 app.use(errorHandler);
 
-// ─── Start ────────────────────────────────────────────────────────────────────
 const PORT = parseInt(process.env.PORT) || 5000;
 app.listen(PORT, () => {
   logger.info(`🚀 TaskFlow API running on port ${PORT}`);
