@@ -1,13 +1,13 @@
 const mongoose = require('mongoose');
-const logger = require('../utils/logger');
+const logger = require('../utils/logger'); 
 
 const connectDB = async () => {
   try {
-    const connStr = process.env.MONGODB_URI || 'mongodb://localhost:27017/taskflow_db';
-    await mongoose.connect(connStr);
-    logger.info('✅ MongoDB connected successfully');
-  } catch (err) {
-    logger.error('❌ MongoDB connection error:', err);
+    const conn = await mongoose.connect(process.env.MONGODB_URI);
+    console.log(`info: ✅ MongoDB connected successfully: ${conn.connection.host}`);
+  } catch (error) {
+    console.error(`❌ CRITICAL DATABASE CONNECTION ERROR: ${error.message}`);
+    console.error(error);
     process.exit(1);
   }
 };
