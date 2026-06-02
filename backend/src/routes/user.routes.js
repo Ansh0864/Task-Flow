@@ -35,9 +35,9 @@ const { authenticate, authorize } = require('../middleware/auth.middleware');
  * default: 0
  * responses:
  * 200:
- * description: Users list
+ * description: Users list retrieved successfully
  * 403:
- * description: Forbidden
+ * description: Forbidden - Access denied
  */
 router.get('/', authenticate, authorize('admin'), getUsers);
 
@@ -55,10 +55,12 @@ router.get('/', authenticate, authorize('admin'), getUsers);
  * required: true
  * schema:
  * type: string
- * description: Native database identity string
+ * description: Native database user identity string
  * responses:
  * 200:
- * description: User details
+ * description: User details retrieved successfully
+ * 404:
+ * description: User not found
  */
 router.get('/:id', authenticate, authorize('admin'), getUserById);
 
@@ -76,10 +78,12 @@ router.get('/:id', authenticate, authorize('admin'), getUserById);
  * required: true
  * schema:
  * type: string
- * description: Native database identity string
+ * description: Native database user identity string
  * responses:
  * 200:
- * description: User deactivated
+ * description: User deactivated successfully
+ * 404:
+ * description: User not found
  */
 router.patch('/:id/deactivate', authenticate, authorize('admin'), deactivateUser);
 
