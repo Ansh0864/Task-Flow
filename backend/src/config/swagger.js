@@ -1,41 +1,80 @@
-const swaggerJsdoc = require('swagger-jsdoc');
 
-const options = {
-  definition: {
-    openapi: '3.0.0',
-    info: {
-      title: 'TaskFlow API',
-      version: '1.0.0',
-      description: 'Scalable REST API with JWT Authentication & Role-Based Access Control',
-      contact: {
-        name: 'API Support',
-        email: 'support@taskflow.dev',
-      },
-    },
-    servers: [
-      {
-        url: `http://localhost:${process.env.PORT || 5000}`,
-        description: 'Development Server',
-      },
-    ],
-    components: {
-      securitySchemes: {
-        bearerAuth: {
-          type: 'http',
-          scheme: 'bearer',
-          bearerFormat: 'JWT',
-          description: 'Enter your JWT access token',
-        },
-      },
-    },
-    tags: [
-      { name: 'Auth', description: 'Authentication & token management' },
-      { name: 'Tasks', description: 'CRUD for tasks (protected)' },
-      { name: 'Users', description: 'User management (admin only)' },
-    ],
+const swaggerDefinition = {
+  openapi: '3.0.0',
+  info: {
+    title: 'TaskFlow API Docs',
+    version: '1.0.0',
+    description: 'User management and secure task tracking API specifications',
   },
-  apis: ['./src/routes/*.js'],
+  servers: [
+    {
+      url: process.env.NODE_ENV === 'production' 
+        ? 'https://taskflow-backend-r5tb.onrender.com' 
+        : 'http://localhost:5000',
+    },
+  ],
+  components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+      },
+    },
+  },
+  // Adding the documentation safely as a pure JS object paths configuration
+  paths: {
+    '/api/v1/users': {
+      get: {
+        summary: 'List all users (admin only)',
+        tags: ['Users'],
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: 'Users list retrieved successfully' },
+          403: { description: 'Forbidden - Access denied' }
+        }
+      }
+    },
+    '/api/v1/users/{id}': {
+      get: {
+        summary: 'Get user by ID (admin only)',
+        tags: ['Users'],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            in: 'path',
+            name: 'id',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Database user identity string'
+          }
+        ],
+        responses: {
+          200: { description: 'User details retrieved successfully' },
+          404: { description: 'User not found' }
+        }
+      }
+    },
+    '/api/v1/users/{id}/deactivate': {
+      patch: {
+        summary: 'Deactivate a user (admin only)',
+        tags: ['Users'],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            in: 'path',
+            name: 'id',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Database user identity string'
+          }
+        ],
+        responses: {
+          200: { description: 'User deactivated successfully' },
+          404: { description: 'User not found' }
+        }
+      }
+    }
+  }
 };
 
-const swaggerSpec = swaggerJsdoc(options);
-module.exports = swaggerSpec;
